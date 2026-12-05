@@ -47,52 +47,32 @@ def apply_cinematic_darken(clip):
 
 def create_word_data(text, font_path, max_width):
     target_size = 125
-    min_size = 90
+    min_size = 100
 
     try:
-        font = ImageFont.truetype(
-            font_path,
-            target_size
-        )
+        font = ImageFont.truetype(font_path, target_size)
     except OSError:
         font = ImageFont.load_default()
 
-    temp_draw = ImageDraw.Draw(
-        Image.new("RGBA", (1, 1))
-    )
+    temp_draw = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
 
-    bbox = temp_draw.textbbox(
-        (0, 0),
-        text,
-        font=font
-    )
-
+    bbox = temp_draw.textbbox((0, 0), text, font=font)
     w_text = bbox[2] - bbox[0]
     h_text = bbox[3] - bbox[1]
 
     if w_text > max_width:
         scale = max_width / w_text
-        new_size = max(
-            min_size,
-            int(target_size * scale)
-        )
+        new_size = max(min_size, int(target_size * scale))
 
-        try:
-            font = ImageFont.truetype(font_path, new_size)
-        except OSError:
-            font = ImageFont.load_default()
+        font = ImageFont.truetype(font_path, new_size)
 
-        bbox = temp_draw.textbbox(
-            (0, 0),
-            text,
-            font=font
-        )
-
+        bbox = temp_draw.textbbox((0, 0), text, font=font)
         w_text = bbox[2] - bbox[0]
         h_text = bbox[3] - bbox[1]
 
-    canvas_w = int(w_text + 50)
-    canvas_h = int(h_text + 50)
+    # Keep consistent padding
+    canvas_w = int(w_text + 40)
+    canvas_h = int(h_text + 40)
 
     img = Image.new(
         "RGBA",
@@ -107,7 +87,7 @@ def create_word_data(text, font_path, max_width):
         text,
         font=font,
         fill=(255, 255, 255),
-        stroke_width=15,
+        stroke_width=12,
         stroke_fill=(0, 0, 0),
         anchor="mm"
     )
@@ -214,8 +194,9 @@ def generate_reel(audio_path, assets_folder="assets", output_name="output.mp4"):
             if not word:
                 continue
 
+            caption_font = font_files[0]
             arr, width, height = create_word_data(
-                word, random.choice(font_files), max_w
+                word, caption_font, max_w
             )
             if curr_x + width > SCREEN_W - SAFE_MARGIN:
                 curr_x = SAFE_MARGIN
